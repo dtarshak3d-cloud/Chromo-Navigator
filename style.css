@@ -1,0 +1,62 @@
+@font-face { font-family: 'Impact'; src: url('impact.ttf') format('truetype'); }
+* { box-sizing: border-box; font-family: "Segoe UI", -apple-system, Roboto, sans-serif; }
+body { margin: 0; padding: 12px 12px 155px; background: #FAF7F0; color: #141414; display: flex; justify-content: center; }
+.app { width: 100%; max-width: 560px; background: #FFF; border: 1.5px solid #141414; border-radius: 6px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1.5px solid #141414; padding-bottom: 8px; overflow-x: auto; }
+.tab { padding: 6px 9px; border: 1px solid #9E998E; background: #FAF7F0; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 3px; white-space: nowrap; }
+.tab.active { background: #141414; color: #FAF7F0; border-color: #141414; }
+.pane { display: none; }
+.pane.active { display: block; }
+.brand { border-bottom: 1.5px solid #141414; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+.brand-name { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 13px; color: #111; line-height: 1.1; }
+.brand-logo { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 24px; color: #111; line-height: 1; text-transform: uppercase; }
+.brand-phones { text-align: right; font-size: 11px; line-height: 1.35; font-weight: 600; }
+.card { background: #FAF7F0; border: 1px solid #BDB8AC; padding: 11px 11px 11px 17px; margin-bottom: 10px; position: relative; }
+.card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #7FB069; }
+.card.blue::before { background: #5C95D6; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; font-size: 12px; text-transform: uppercase; }
+.link-btn { background: none; border: none; color: #444; text-decoration: underline; cursor: pointer; font-size: 11.5px; padding: 0; }
+textarea, input, select { width: 100%; background: #FFF; border: 1px solid #9E998E; border-radius: 3px; color: #111; padding: 7px 9px; font-size: 13px; outline: none; }
+textarea { min-height: 58px; resize: vertical; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { margin-bottom: 7px; }
+label, .lbl { display: block; font-size: 10px; color: #4A4740; margin-bottom: 2px; font-weight: 700; text-transform: uppercase; }
+.add-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 8px 0; }
+.items-tbl { width: 100%; border-collapse: collapse; font-size: 12px; background: #FFF; margin-bottom: 8px; }
+.items-tbl th, .items-tbl td { border: 1px solid #BDB8AC; padding: 4px 5px; text-align: left; }
+.items-tbl th { background: #EFECE4; font-size: 10.5px; }
+.items-tbl input { padding: 3px 4px; font-size: 12px; width: 52px; text-align: right; }
+.total-bar { text-align: right; font-size: 14px; padding: 6px 0; border-top: 1px dashed #9E998E; }
+button { cursor: pointer; border-radius: 3px; font-weight: 700; }
+.btn-out { width: 100%; padding: 8px; border: 1px solid #141414; background: #FFF; font-size: 12px; margin-top: 6px; text-transform: uppercase; }
+.btn-dark { padding: 9px 11px; border: 1.5px solid #141414; background: #141414; color: #FAF7F0; font-size: 12.5px; text-transform: uppercase; }
+.btn-green { width: 100%; padding: 10px; border: 1.5px solid #141414; background: #2E7D32; color: #FFF; font-size: 13px; text-transform: uppercase; }
+.status { text-align: center; font-size: 12px; font-weight: 700; margin-top: 6px; color: #2B5B1E; }
+.err { color: #D93838; font-size: 12px; font-weight: 700; margin-top: 6px; }
+.hist-item { background: #FFF; border: 1px solid #BDB8AC; padding: 8px; margin-bottom: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+.mic-dock { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(250,247,240,0.96); border-top: 1px solid #BDB8AC; padding: 8px 14px 10px; display: flex; flex-direction: column; align-items: center; z-index: 99; }
+.mic-btn { width: 92px; height: 92px; border-radius: 50%; border: 2.5px solid #141414; background: #141414; color: #FAF7F0; font-size: 36px; box-shadow: 0 5px 14px rgba(0,0,0,0.2); }
+.mic-btn.rec { background: #D93838; border-color: #D93838; transform: scale(1.05); }
+.mic-status { font-size: 11.5px; color: #333; margin-top: 4px; font-weight: 600; }
+.pin-lock { position: fixed; inset: 0; background: #FAF7F0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pin-box { width: 100%; max-width: 320px; background: #FFF; border: 1.5px solid #141414; border-radius: 6px; padding: 20px; text-align: center; }
+.pin-box input { text-align: center; font-size: 18px; letter-spacing: 4px; margin: 10px 0; }
+.print-only { display: none; }
+@media print {
+  body { background: #FFF; padding: 0; display: block; }
+  .no-print, .pin-lock { display: none !important; }
+  .print-only { display: block !important; width: 100%; font-size: 11pt; color: #000; }
+  .a4-hdr { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 10px; }
+  .a4-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt; }
+  .a4-tbl th, .a4-tbl td { border: 1px solid #000; padding: 4px 6px; }
+  .a4-tbl th { background: #EEE; }
+  .a4-sign { display: flex; justify-content: space-between; margin-top: 24px; }
+}
+.app { padding-bottom: 150px; }
+.mic-dock { padding: 14px 12px 18px; background: linear-gradient(to top, #FAF7F0 85%, rgba(250,247,240,0)); }
+.mic-btn { width: 84px; height: 84px; border-radius: 50%; background: #141414; border: 3px solid #FFFFFF; box-shadow: 0 6px 22px rgba(0,0,0,0.28); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s, background .2s; }
+.mic-btn:active { transform: scale(0.94); }
+.mic-btn.rec { background: #D92D20; animation: pulseMic 1.2s infinite; }
+.mic-status { margin-top: 8px; font-size: 13px; font-weight: 600; color: #141414; }
+@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(217,45,32,0.55); } 70% { box-shadow: 0 0 0 16px rgba(217,45,32,0); } 100% { box-shadow: 0 0 0 0 rgba(217,45,32,0); } }
+@media (max-width: 600px) { .mic-btn { width: 88px; height: 88px; } .app { padding-bottom: 160px; } }

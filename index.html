@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dt. Arshak Petrosyan WORKSHOP — Хроматический Навигатор</title>
+  <link rel="icon" type="image/png" href="preview.png">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="navigator.css?v=1">
+  <script src="qrcode.min.js"></script>
+</head>
+<body>
+  <div class="pin-lock" id="pinLock">
+    <div class="pin-box">
+      <div class="brand-name">Dt. Arshak Petrosyan</div>
+      <div class="brand-logo" style="font-size:30px;margin-bottom:10px">WORKSHOP</div>
+      <div class="lbl">Код доступа к хроматическому навигатору</div>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="PIN">
+      <button type="button" class="btn-green" id="pinBtn">Войти ➔</button>
+      <div id="pinErr" class="err"></div>
+    </div>
+  </div>
+
+  <div class="app no-print">
+    <nav class="tabs" style="grid-template-columns: repeat(5, 1fr);">
+      <button type="button" class="tab active" data-t="tabIntra">1. Клиника</button>
+      <button type="button" class="tab" data-t="tabLab">2. Лабор.</button>
+      <button type="button" class="tab" data-t="tabTryOn">3. Совмещ.</button>
+      <button type="button" class="tab" data-t="tab3D">4. 3D-скан</button>
+      <button type="button" class="tab" data-t="tabPassport">5. Паспорт</button>
+    </nav>
+
+    <div class="brand">
+      <div>
+        <div class="brand-name">Dt. Arshak Petrosyan</div>
+        <div class="brand-logo">WORKSHOP</div>
+      </div>
+      <div class="brand-phones">+7 919 544-48-88<br>+7 917 648-50-01</div>
+    </div>
+
+    <div class="card" id="mainCanvasCard" style="padding-left: 11px;">
+      <div class="card-head">
+        <span id="canvasTitle">Экран 1: Интраоральное фото (Зубы пациента)</span>
+        <label class="link-btn" id="uploadLabel" style="cursor:pointer; font-weight:700;">
+          📷 Загрузить фото / RAW
+          <input type="file" id="imageInput" accept="image/*,.nef,.cr2,.cr3,.arw,.dng,.orf,.rw2" hidden>
+        </label>
+      </div>
+
+      <div class="nav-canvas-wrap" id="canvasWrap">
+        <div class="nav-hint" id="statusHint">Загрузите интраоральный снимок (RAW или JPG) с калибратором</div>
+        <canvas id="mainCanvas"></canvas>
+        <div class="nav-zoom-bar">
+          <span id="zoomLabel">100%</span>
+          <div>
+            <button type="button" class="nav-mini-btn" id="zoomOutBtn">−</button>
+            <button type="button" class="nav-mini-btn" id="zoomInBtn">+</button>
+            <button type="button" class="nav-mini-btn" id="zoomResetBtn">1:1</button>
+            <button type="button" class="nav-mini-btn" id="toggleRawCorrBtn">Исходник / Коррекция</button>
+            <button type="button" class="nav-mini-btn" id="downloadPhotoBtn">⬇ JPG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="tabIntra" class="pane active">
+      <div class="card blue">
+        <div class="card-head">
+          <span>Калибровка снимка пациента (D50)</span>
+          <span id="intraDoneBadge" style="font-size:10.5px; color:#4A4740;">Не откалиброван</span>
+        </div>
+        <div id="intraSlotsContainer"></div>
+        <button type="button" class="btn-green" id="applyIntraBtn" style="margin-top:8px;">✓ Откалибровать фото ПАЦИЕНТА</button>
+        <div id="intraStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section id="tabLab" class="pane">
+      <div class="card blue">
+        <div class="card-head">
+          <span>Калибровка фото реставрации (D50)</span>
+          <span id="labDoneBadge" style="font-size:10.5px; color:#4A4740;">Не откалибровано</span>
+        </div>
+        <div style="font-size:11px; color:#4A4740; margin-bottom:8px;">
+          Загрузите фото готовой коронки/винира рядом с калибратором и укажите 3 эталона для этого снимка.
+        </div>
+        <div id="labSlotsContainer"></div>
+        <button type="button" class="btn-green" id="applyLabBtn" style="margin-top:8px;">✓ Откалибровать фото РЕСТАВРАЦИИ</button>
+        <div id="labStatus" class="status"></div>
+      </div>
+    </section>
+    <section id="tabTryOn" class="pane">
+      <div class="card blue">
+        <div class="card-head">
+          <span>Совмещение откалиброванных снимков</span>
+          <span id="clinicalDeBadge" style="font-size:11px; font-weight:800;">ΔE₀₀: —</span>
+        </div>
+
+        <div class="field">
+          <label>Шторка сравнения: Зубы пациента ↔ Готовая реставрация (<span id="splitPct">50%</span>)</label>
+          <input type="range" id="splitSlider" min="0" max="100" value="50" style="padding:0;">
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Масштаб реставрации (<span id="restScalePct">100%</span>)</label>
+            <input type="range" id="restScaleSlider" min="25" max="250" value="100" style="padding:0;">
+          </div>
+          <div class="field">
+            <label>Поворот реставрации (<span id="restRotDeg">0°</span>)</label>
+            <input type="range" id="restRotSlider" min="-180" max="180" value="0" style="padding:0;">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Сдвиг реставрации X (влево/вправо)</label>
+            <input type="range" id="restOffXSlider" min="-400" max="400" value="0" style="padding:0;">
+          </div>
+          <div class="field">
+            <label>Сдвиг реставрации Y (вверх/вниз)</label>
+            <input type="range" id="restOffYSlider" min="-400" max="400" value="0" style="padding:0;">
+          </div>
+        </div>
+
+        <div class="grid" style="margin:6px 0;">
+          <button type="button" class="btn-out" id="pickToothBtn" style="margin-top:0;">🦷 Замер L*a*b* Зуба</button>
+          <button type="button" class="btn-out" id="pickRestBtn" style="margin-top:0;">👑 Замер L*a*b* Коронки</button>
+        </div>
+
+        <table class="items-tbl">
+          <thead><tr><th>Объект (D50)</th><th>L*</th><th>a*</th><th>b*</th><th>ΔE₀₀</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Зубы пациента</b></td>
+              <td id="tL">—</td><td id="tA">—</td><td id="tB">—</td>
+              <td rowspan="2" id="clinicalDeCell" style="text-align:center; font-weight:800; font-size:13px;">—</td>
+            </tr>
+            <tr>
+              <td><b>Реставрация</b></td>
+              <td id="rL">—</td><td id="rA">—</td><td id="rB">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="field">
+          <label>Выбранный культевой эталон (Reference Shade 1–9)</label>
+          <select id="refShadeSelect"><option value="">— Не выбран —</option></select>
+        </div>
+
+        <div class="grid">
+          <div class="field"><label>Клиника / Врач</label><input id="cDoc" placeholder="Заказчик"></div>
+          <div class="field"><label>Пациент / Зуб</label><input id="cPat" placeholder="ФИО, зуб"></div>
+        </div>
+        <div class="field">
+          <label>Комментарий для техника</label>
+          <textarea id="cNote" placeholder="Особенности прозрачности, мамелоны, коррекция..."></textarea>
+        </div>
+
+        <div class="grid">
+          <button type="button" class="btn-dark" id="printColorMapBtn">🖨 Карта цвета + QR</button>
+          <button type="button" class="btn-green" id="exportPatentJsonBtn">📄 Отчёт (Патент)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab3D" class="pane">
+      <div class="card blue">
+        <div class="card-head">
+          <span>3D-сканер (.PLY / .OBJ — 5 октагонов Ø7мм)</span>
+          <span id="matrixBadge" style="font-size:10.5px; color:#4A4740;">Матрица: не задана</span>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Клиника / Врач-заказчик</label>
+            <input id="scannerClinicInp" list="clinicsHistoryList" placeholder="Например: Дента-Люкс / Иванов">
+            <datalist id="clinicsHistoryList"></datalist>
+          </div>
+          <div class="field">
+            <label>Модель 3D-сканера</label>
+            <input id="scannerModelInp" list="scannerModelsList" placeholder="UP3D, Panda, Runyes, TRIOS, Medit...">
+            <datalist id="scannerModelsList">
+              <option value="UP3D UP600"><option value="UP3D UP610">
+              <option value="Panda Scanner V5"><option value="Panda Scanner P4"><option value="Panda Scanner P3">
+              <option value="Runyes 3DS 4.0"><option value="Runyes 3DS 3.0">
+              <option value="Shining 3D Aoralscan Elite"><option value="Shining 3D Aoralscan 3">
+              <option value="Alliedstar AS 260"><option value="Alliedstar AS 200E">
+              <option value="Launca DL-300P"><option value="Launca DL-206">
+              <option value="Eighteeth Helios 600"><option value="Eighteeth Helios 500">
+              <option value="BLZ Dental INNO"><option value="3Shape TRIOS 5"><option value="3Shape TRIOS 4">
+              <option value="Medit i900"><option value="Medit i700"><option value="Medit i600">
+              <option value="Dentsply Sirona Primescan 2"><option value="Dentsply Sirona Primescan">
+              <option value="Align iTero Lumina"><option value="Planmeca Emerald S">
+            </datalist>
+          </div>
+        </div>
+        <div class="grid" style="margin-bottom:8px;">
+          <label class="btn-out" style="margin-top:0; text-align:center; cursor:pointer; display:block;">
+            1. Скан калибратора
+            <input type="file" id="scanCalibInput" accept=".ply,.obj" hidden>
+          </label>
+          <label class="btn-dark" style="margin-top:0; text-align:center; cursor:pointer; display:block;">
+            2. Внутриротовой скан
+            <input type="file" id="scanJawInput" accept=".ply,.obj" hidden>
+          </label>
+        </div>
+
+        <div class="nav-canvas-wrap" id="scan3dWrap" style="height:290px; margin-bottom:8px;">
+          <div class="nav-hint" id="scan3dHint">Укажите клинику и сканер -> Загрузите скан калибратора</div>
+          <canvas id="scan3dCanvas"></canvas>
+          <div class="nav-zoom-bar">
+            <span id="scan3dInfo">Модель не загружена</span>
+            <button type="button" class="nav-mini-btn" id="scan3dResetBtn">Сброс вида</button>
+          </div>
+        </div>
+
+        <div id="scan3dSlotsContainer"></div>
+
+        <div class="grid" style="margin-top:8px;">
+          <button type="button" class="btn-green" id="apply3dCalibBtn">✓ Откалибровать 3D-скан</button>
+          <button type="button" class="btn-dark" id="export3dPlyBtn">⬇ Скачать .PLY (Exocad)</button>
+        </div>
+        <div id="scan3dStatus" class="status"></div>
+
+        <div class="grid" style="margin-top:6px;">
+          <button type="button" class="btn-out" id="exportScannersDbBtn" style="margin-top:0; font-size:11px;">⬇ Сохранить базу сканеров</button>
+          <label class="btn-out" style="margin-top:0; text-align:center; cursor:pointer; display:block; font-size:11px;">
+            ⬆ Загрузить базу сканеров
+            <input type="file" id="importScannersDbInp" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabPassport" class="pane">
+      <div class="card">
+        <div class="card-head">
+          <span>Эталонные координаты LS372 (D50)</span>
+          <button type="button" class="link-btn" id="resetPassportBtn">Сброс</button>
+        </div>
+        <div id="passportEditor"></div>
+        <button type="button" class="btn-green" id="savePassportBtn" style="margin-top:8px;">✓ Сохранить паспорт LS372</button>
+        <div class="grid" style="margin-top:6px;">
+          <button type="button" class="btn-out" id="exportPassportFileBtn" style="margin-top:0;">⬇ Экспорт паспорта</button>
+          <label class="btn-out" style="margin-top:0; text-align:center; cursor:pointer; display:block;">
+            ⬆ Импорт паспорта
+            <input type="file" id="importPassportFileInp" accept=".json" hidden>
+          </label>
+        </div>
+        <div id="passportStatus" class="status"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="printArea" class="print-only"></div>
+
+  <script src="pin.js"></script>
+  <script src="colorMath.js"></script>
+  <script src="exifReader.js"></script>
+  <script src="rawDecoder.js"></script>
+  <script src="scanner3d.js"></script>
+  <script src="calibrationEngine.js"></script>
+  <script src="navigator.js"></script>
+  <script src="scanner3dController.js"></script>
+
+
+</body>
+</html>

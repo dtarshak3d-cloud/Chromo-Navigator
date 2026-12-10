@@ -1,0 +1,101 @@
+/* ================= 1. БАЗОВЫЕ ОТСТУПЫ И ВКЛАДКИ ================= */
+body { padding-bottom: 130px !important; }
+.app { padding-bottom: 24px !important; }
+
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.tabs .tab { text-align: center; padding: 7px 4px; font-size: 11px; }
+
+/* ================= 2. РАБОЧИЙ ХОЛСТ И ЗУМ ================= */
+.nav-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background: #141414;
+  border: 1.5px solid #141414;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: crosshair;
+  touch-action: none;
+}
+.nav-canvas-wrap canvas { max-width: 100%; max-height: 100%; transform-origin: center center; }
+.nav-canvas-wrap.can-pan { cursor: grab; }
+.nav-canvas-wrap.can-pan:active { cursor: grabbing; }
+
+.nav-hint {
+  position: absolute;
+  top: 6px; left: 6px; right: 6px;
+  background: rgba(250, 247, 240, 0.94);
+  border: 1px solid #141414;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #141414;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 5;
+}
+.nav-zoom-bar {
+  position: absolute;
+  bottom: 6px; left: 6px; right: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(250, 247, 240, 0.92);
+  border: 1px solid #141414;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 5;
+}
+.nav-mini-btn { background: #FFF; border: 1px solid #141414; padding: 2px 7px; font-size: 11px; margin-left: 2px; }
+.nav-mini-btn:active { background: #141414; color: #FAF7F0; }
+
+/* ================= 3. СЛОТЫ КЛИНИКИ И РЕСТАВРАЦИИ ================= */
+#intraSlotsContainer .slot-item,
+#labSlotsContainer .slot-item {
+  display: grid !important;
+  grid-template-columns: 22px 1fr 86px !important;
+  gap: 8px;
+  align-items: center;
+  background: #FFF;
+  border: 1px solid #BDB8AC;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.slot-swatch { width: 22px; height: 22px; border: 1.5px solid #141414; border-radius: 3px; background: #EFECE4; }
+.slot-pick-btn { width: 100%; padding: 5px 4px; border: 1px solid #141414; background: #FAF7F0; font-size: 11px; text-align: center; }
+.slot-pick-btn.active-pick { background: #D93838; color: #FFF; border-color: #D93838; }
+
+/* ================= 4. ПАСПОРТ LS372 ================= */
+#passportEditor .slot-item {
+  display: grid !important;
+  grid-template-columns: 1fr 46px 46px 46px !important;
+  gap: 4px;
+  align-items: center;
+  background: #FFF;
+  border: 1px solid #BDB8AC;
+  padding: 5px 8px;
+  margin-bottom: 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+#passportEditor input[type="number"] {
+  width: 46px !important;
+  padding: 4px 2px !important;
+  font-size: 12px !important;
+  text-align: center;
+  font-weight: 700;
+  -moz-appearance: textfield;
+}
+#passportEditor input[type="number"]::-webkit-outer-spin-button,
+#passportEditor input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

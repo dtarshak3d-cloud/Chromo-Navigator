@@ -324,7 +324,7 @@
   document.getElementById('applyIntraBtn').addEventListener('click', () => runCalibration(intraState, 'intraStatus', 'intraDoneBadge'));
   document.getElementById('applyLabBtn').addEventListener('click', () => runCalibration(labState, 'labStatus', 'labDoneBadge'));
 
-     // ================= 8. ЭКРАН СОВМЕЩЕНИЯ, REFERENCE SHADE 1-9, ПАСПОРТ И ПЕЧАТЬ А4 =================
+       // ================= 8. ЭКРАН СОВМЕЩЕНИЯ, REFERENCE SHADE 1-9, ПАСПОРТ И ПЕЧАТЬ А4 =================
   function renderActiveScreen() {
     if (activeTab === 'tabTryOn') {
       const baseC = intraState.canvas || (intraState.raw ? imageDataToOffscreen(intraState.raw) : null);
@@ -376,7 +376,7 @@
   document.getElementById('pickRestBtn').addEventListener('click', () => { activePick = { target: 'rest' }; setHint('Коснитесь участка реставрации справа от шторки'); });
 
   const canvasWrap = document.getElementById('canvasWrap');
-  let isPanning = false, wasDragged = false, startX = 0, startY = 0;
+  let isPanning = false, wasDragged = false, startX = 0, startY = 0, pinchDist = 0;
   function updateZoom() {
     if (viewScale <= 1) { panX = 0; panY = 0; canvasWrap.classList.remove('can-pan'); }
     else { canvasWrap.classList.add('can-pan'); }
@@ -392,6 +392,31 @@
     if (viewScale > 1) { panX = dx; panY = dy; updateZoom(); }
   });
   window.addEventListener('mouseup', () => { isPanning = false; });
+
+  canvasWrap.addEventListener('touchstart', (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    if (e.touches.length === 1) {
+      isPanning = true; wasDragged = false;
+      startX = e.touches[0].clientX - panX; startY = e.touches[0].clientY - panY;
+    } else if (e.touches.length === 2) {
+      isPanning = false;
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  canvasWrap.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1 && isPanning && viewScale > 1) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx - panX) > 4 || Math.abs(dy - panY) > 4) wasDragged = true;
+      panX = dx; panY = dy; updateZoom();
+    } else if (e.touches.length === 2 && pinchDist > 0) {
+      e.preventDefault();
+      const newDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      viewScale = Math.min(8, Math.max(1, viewScale * (newDist / pinchDist)));
+      pinchDist = newDist; updateZoom();
+    }
+  }, { passive: false });
+  canvasWrap.addEventListener('touchend', () => { isPanning = false; pinchDist = 0; });
   canvas.addEventListener('click', (e) => { if (wasDragged) { e.stopImmediatePropagation(); wasDragged = false; } }, true);
 
   document.getElementById('zoomInBtn').addEventListener('click', () => { viewScale = Math.min(8, viewScale * 1.3); updateZoom(); });
@@ -503,4 +528,3 @@
   populateRefShadeSelect();
   renderPassportEditor();
 })();
-

@@ -103,7 +103,7 @@
       });
     });
   }
-  function redraw3D() { if (currentMesh) vIdxMap = Scanner3D.renderMeshToCanvas(sCanvas, currentMesh, rotX, rotY, zoom3d); }
+   function redraw3D() { if (currentMesh) vIdxMap = Scanner3D.renderMeshToCanvas(sCanvas, currentMesh, rotX, rotY, zoom3d); }
 
   async function loadMeshFile(file, type) {
     if (!file) return;
@@ -126,6 +126,7 @@
   document.getElementById('scanCalibInput').addEventListener('change', (e) => { loadMeshFile(e.target.files[0], 'calib'); e.target.value = ''; });
   document.getElementById('scanJawInput').addEventListener('change', (e) => { loadMeshFile(e.target.files[0], 'jaw'); e.target.value = ''; });
 
+  let pinch3d = 0;
   sCanvas.addEventListener('mousedown', (e) => { isDrag = true; moved = false; prevX = e.clientX; prevY = e.clientY; });
   window.addEventListener('mousemove', (e) => {
     if (!isDrag || !currentMesh) return;
@@ -135,6 +136,27 @@
   });
   window.addEventListener('mouseup', () => { isDrag = false; });
   sCanvas.addEventListener('wheel', (e) => { if (!currentMesh) return; e.preventDefault(); zoom3d = Math.min(5, Math.max(0.4, zoom3d * (e.deltaY < 0 ? 1.15 : 0.87))); redraw3D(); }, { passive: false });
+
+  sCanvas.addEventListener('touchstart', (e) => {
+    if (!currentMesh) return;
+    if (e.touches.length === 1) { isDrag = true; moved = false; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; }
+    else if (e.touches.length === 2) { isDrag = false; pinch3d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+  }, { passive: true });
+  sCanvas.addEventListener('touchmove', (e) => {
+    if (!currentMesh) return;
+    if (e.touches.length === 1 && isDrag) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - prevX, dy = e.touches[0].clientY - prevY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      rotY += dx * 0.014; rotX += dy * 0.014; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; redraw3D();
+    } else if (e.touches.length === 2 && pinch3d > 0) {
+      e.preventDefault();
+      const newDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      zoom3d = Math.min(5, Math.max(0.4, zoom3d * (newDist / pinch3d)));
+      pinch3d = newDist; redraw3D();
+    }
+  }, { passive: false });
+  sCanvas.addEventListener('touchend', () => { isDrag = false; pinch3d = 0; });
   document.getElementById('scan3dResetBtn').addEventListener('click', () => { rotX = 0.3; rotY = 0; zoom3d = 1.0; redraw3D(); });
 
   sCanvas.addEventListener('click', (e) => {
@@ -224,3 +246,4 @@
 
   render3dSlots();
 })();
+
